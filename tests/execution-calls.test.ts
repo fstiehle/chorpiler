@@ -163,11 +163,11 @@ describe("Call Choreography Tests", () => {
 
           const submitData = {
             intsanceID: channelData.instanceID,
+            newVersion: 0n,
             newState: {
               tokenState: encoding.subModels
                 ? new Array(encoding.subModels.size + 1).fill(0n)
                 : 1n,
-              index: 0n,
               ...caseValues,
             },
             signatures: [], // Might not work, might need to fake byte32
@@ -268,11 +268,11 @@ describe("Call Choreography Tests", () => {
 
                       const submitData = {
                         intsanceID: instance,
+                        newVersion: 0n,
                         newState: {
                           tokenState: contractData.encoding.subModels
                             ? new Array(contractData.encoding.subModels.size + 1).fill(0n)
                             : 1n,
-                          index: 0n,
                           ...caseValues,
                         },
                         signatures: [],

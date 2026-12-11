@@ -24,12 +24,10 @@ function instance(uint _nonce, address[{{{numberOfParticipants}}}] memory _parti
   instanceData[id] = IProcessInstance.InstanceData({
     {{#if isChannel}}
     disputeMadeAtUNIX: 0,
+    version: 0,
     {{/if}}
     participants: _participants,
     state: IProcessInstance.InstanceState({
-      {{#if isChannel}}
-      index: 0,
-      {{/if}}
       {{#if hasSubProcesses}}
       tokenState: newTokenState{{!// No Whitespace ~}}
       {{else}}

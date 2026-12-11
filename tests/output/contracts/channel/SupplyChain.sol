@@ -31,7 +31,6 @@ interface IProcessInstance {
   // State of a process instance (these change as the process progresses)
   struct InstanceState {
     uint tokenState;
-    uint index; // state channel version index
   }
 
   // Encapsulating static instance data (need not to be signed)
@@ -39,6 +38,7 @@ interface IProcessInstance {
     address[5] participants;
     InstanceState state;
     uint disputeMadeAtUNIX;
+    uint version; // state channel version index
   }
 }
 
@@ -46,6 +46,7 @@ interface IChannelResolver {
   // A step can be submitted to start a dispute or as final state
   struct Step {
     bytes32 intsanceID;
+    uint newVersion;
     IProcessInstance.InstanceState newState;
     bytes[] signatures;
     bytes32 OP_RETURN;
@@ -80,9 +81,9 @@ contract SupplyChain is IChannelResolver {
     );
     instanceData[id] = IProcessInstance.InstanceData({
       disputeMadeAtUNIX: 0,
+      version: 0,
       participants: _participants,
       state: IProcessInstance.InstanceState({
-        index: 0,
         tokenState: 1    })
     });
     console.log("SupplyChain: new instance registered with ID (see below)"); console.logBytes32(id);
@@ -95,7 +96,7 @@ contract SupplyChain is IChannelResolver {
    */
    function submit(bytes32 _channelID, Step calldata _step) external {
     uint _disputeMadeAtUNIX = instanceData[_step.intsanceID].disputeMadeAtUNIX;
-    if (0 == _step.newState.index && 0 == _disputeMadeAtUNIX) {
+    if (0 == _step.newVersion && 0 == _disputeMadeAtUNIX) {
       // stuck in start event
       instanceData[_step.intsanceID].disputeMadeAtUNIX = block.timestamp;
       console.log("SupplyChain: new dispute (stuck in start event) registered with channelID");
@@ -122,7 +123,7 @@ contract SupplyChain is IChannelResolver {
 
   function checkStep(bytes32 _channelID, Step calldata _step) private view returns (bool) {
     // Check that step is higher than previously recorded steps
-    if (instanceData[_step.intsanceID].state.index >= _step.newState.index) {
+    if (instanceData[_step.intsanceID].version >= _step.newVersion) {
       return false;
     }
 
