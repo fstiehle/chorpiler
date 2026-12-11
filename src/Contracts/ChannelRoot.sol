@@ -16,6 +16,7 @@ interface IChannelRoot {
   struct Proof {
     bytes32 channelID;
     bytes[] signatures;
+    uint version;
     bytes32 stateHash;
     bytes32 OP_RETURN;
   }
@@ -61,7 +62,13 @@ contract ChannelRoot is IChannelRoot {
       "Channel does not exist"
     );
     bytes32 payload = keccak256(
-      abi.encode(CHAIN_ID, _step.channelID, _step.stateHash, _step.OP_RETURN)
+      abi.encode(
+        CHAIN_ID,
+        _step.channelID,
+        _step.version,
+        _step.stateHash,
+        _step.OP_RETURN
+      )
     );
 
     for (uint i = 0; i < _channels[_step.channelID].participants.length; i++) {

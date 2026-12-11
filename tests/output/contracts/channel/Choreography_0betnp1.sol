@@ -16,6 +16,7 @@ interface IChannelRoot {
   struct Proof {
     bytes32 channelID;
     bytes[] signatures;
+    uint version;
     bytes32 stateHash;
     bytes32 OP_RETURN;
   }
@@ -46,7 +47,7 @@ interface IProcessInstance {
 interface IChannelResolver {
   // A step can be submitted to start a dispute or as final state
   struct Step {
-    bytes32 intsanceID;
+    bytes32 instanceID;
     uint newVersion;
     IProcessInstance.InstanceState newState;
     bytes[] signatures;
@@ -99,10 +100,10 @@ contract Choreography_0betnp1 is IChannelResolver {
    * @param _step Last unanimously signed step, or empty step if process is stuck in start event
    */
    function submit(bytes32 _channelID, Step calldata _step) external {
-    uint _disputeMadeAtUNIX = instanceData[_step.intsanceID].disputeMadeAtUNIX;
+    uint _disputeMadeAtUNIX = instanceData[_step.instanceID].disputeMadeAtUNIX;
     if (0 == _step.newVersion && 0 == _disputeMadeAtUNIX) {
       // stuck in start event
-      instanceData[_step.intsanceID].disputeMadeAtUNIX = block.timestamp;
+      instanceData[_step.instanceID].disputeMadeAtUNIX = block.timestamp;
       console.log("Choreography_0betnp1: new dispute (stuck in start event) registered with channelID");
       console.logBytes32(_channelID);
     }
@@ -112,12 +113,14 @@ contract Choreography_0betnp1 is IChannelResolver {
           // new dispute or final state
           if (_step.newState.tokenState != 0) {
             // new dispute with state submission
-            instanceData[_step.intsanceID].disputeMadeAtUNIX = block.timestamp;
+            instanceData[_step.instanceID].disputeMadeAtUNIX = block.timestamp;
           }
-          instanceData[_step.intsanceID].state = _step.newState;
+          instanceData[_step.instanceID].version = _step.newVersion;
+          instanceData[_step.instanceID].state = _step.newState;
         } else if (_disputeMadeAtUNIX + disputeWindowInUNIX >= block.timestamp) {
           // submission to existing dispute
-          instanceData[_step.intsanceID].state = _step.newState;
+          instanceData[_step.instanceID].state = _step.newState;
+          instanceData[_step.instanceID].version = _step.newVersion;
         }
         console.log("Choreography_0betnp1: new dispute registered with channelID");
         console.logBytes32(_channelID);
@@ -127,13 +130,14 @@ contract Choreography_0betnp1 is IChannelResolver {
 
   function checkStep(bytes32 _channelID, Step calldata _step) private view returns (bool) {
     // Check that step is higher than previously recorded steps
-    if (instanceData[_step.intsanceID].version >= _step.newVersion) {
+    if (instanceData[_step.instanceID].version >= _step.newVersion) {
       return false;
     }
 
     return Channel_Root.verify(IChannelRoot.Proof({
       channelID: _channelID,
       signatures: _step.signatures,
+      version: _step.newVersion,
       stateHash: keccak256(abi.encode(_step.newState)),
       OP_RETURN: _step.OP_RETURN
     }));

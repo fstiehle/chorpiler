@@ -162,7 +162,7 @@ describe("Call Choreography Tests", () => {
           const caseValues = buildCaseValues(encoding);
 
           const submitData = {
-            intsanceID: channelData.instanceID,
+            instanceID: channelData.instanceID,
             newVersion: 0n,
             newState: {
               tokenState: encoding.subModels
@@ -267,7 +267,7 @@ describe("Call Choreography Tests", () => {
                         .map((v) => v.account!.address);
 
                       const submitData = {
-                        intsanceID: instance,
+                        instanceID: instance,
                         newVersion: 0n,
                         newState: {
                           tokenState: contractData.encoding.subModels

@@ -13,6 +13,7 @@ import { describe, it, beforeEach, afterEach } from "node:test";
 import { encodeAbiParameters, keccak256, parseAbiParameters, toHex, encodePacked } from "viem";
 import { computeChannelID, computeInstanceID, debugLog } from "./helpers/execution-helpers.js";
 import type { Address, Hex } from "viem";
+import { version } from "node:punycode";
 
 const { viem, networkHelpers, networkName } = await network.connect();
 const client = await viem.getPublicClient();
@@ -252,8 +253,8 @@ describe("ChannelRoot Contract Tests", () => {
       // Create payload
       const payload = keccak256(
         encodeAbiParameters(
-          parseAbiParameters("bytes32, bytes32, bytes32, bytes32"),
-          [CHAIN_ID, channelID, stateHash, opReturn]
+          parseAbiParameters("bytes32, bytes32, uint, bytes32, bytes32"),
+          [CHAIN_ID, channelID, 0n, stateHash, opReturn]
         )
       );
 
@@ -269,6 +270,7 @@ describe("ChannelRoot Contract Tests", () => {
       const proof = {
         channelID,
         signatures,
+        version: 0n,
         stateHash,
         OP_RETURN: opReturn,
       };
@@ -286,8 +288,8 @@ describe("ChannelRoot Contract Tests", () => {
 
       const payload = keccak256(
         encodeAbiParameters(
-          parseAbiParameters("bytes32, bytes32, bytes32, bytes32"),
-          [CHAIN_ID, channelID, stateHash, opReturn]
+          parseAbiParameters("bytes32, bytes32, uint, bytes32, bytes32"),
+          [CHAIN_ID, channelID, 0n, stateHash, opReturn]
         )
       );
 
@@ -304,6 +306,7 @@ describe("ChannelRoot Contract Tests", () => {
       const proof = {
         channelID,
         signatures: [sig1, sig2],
+        version: 0n,
         stateHash,
         OP_RETURN: opReturn,
       };
@@ -322,8 +325,8 @@ describe("ChannelRoot Contract Tests", () => {
       // Sign payload with correct state
       const payload = keccak256(
         encodeAbiParameters(
-          parseAbiParameters("bytes32, bytes32, bytes32, bytes32"),
-          [CHAIN_ID, channelID, stateHash, opReturn]
+          parseAbiParameters("bytes32, bytes32, uint, bytes32, bytes32"),
+          [CHAIN_ID, channelID, 0n, stateHash, opReturn]
         )
       );
 
@@ -340,6 +343,7 @@ describe("ChannelRoot Contract Tests", () => {
       const proof = {
         channelID,
         signatures,
+        version: 0n,
         stateHash: differentStateHash,
         OP_RETURN: opReturn,
       };
@@ -358,8 +362,8 @@ describe("ChannelRoot Contract Tests", () => {
 
       const payload = keccak256(
         encodeAbiParameters(
-          parseAbiParameters("bytes32, bytes32, bytes32, bytes32"),
-          [CHAIN_ID, channelID, stateHash, opReturn]
+          parseAbiParameters("bytes32, bytes32, uint, bytes32, bytes32"),
+          [CHAIN_ID, channelID, 0n, stateHash, opReturn]
         )
       );
 
@@ -374,6 +378,7 @@ describe("ChannelRoot Contract Tests", () => {
       const proof = {
         channelID: fakeChannelID,
         signatures,
+        version: 0n,
         stateHash,
         OP_RETURN: opReturn,
       };
@@ -424,8 +429,8 @@ describe("ChannelRoot Contract Tests", () => {
       const opReturn = keccak256(toHex("return_single"));
       const payload = keccak256(
         encodeAbiParameters(
-          parseAbiParameters("bytes32, bytes32, bytes32, bytes32"),
-          [CHAIN_ID, channelID, stateHash, opReturn]
+          parseAbiParameters("bytes32, bytes32, uint, bytes32, bytes32"),
+          [CHAIN_ID, channelID, 0n, stateHash, opReturn]
         )
       );
 
@@ -436,6 +441,7 @@ describe("ChannelRoot Contract Tests", () => {
       const proof = {
         channelID,
         signatures: [signature],
+        version: 0n,
         stateHash,
         OP_RETURN: opReturn,
       };

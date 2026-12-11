@@ -131,7 +131,7 @@ describe.only("Execute all contracts by replaying xes logs in output/contracts",
             const caseValues = buildCaseValues(encoding);
 
             const submitData = {
-              intsanceID: channelData.instanceID,
+              instanceID: channelData.instanceID,
               newVersion: 0n,
               newState: {
                 tokenState: encoding.subModels.size > 0
